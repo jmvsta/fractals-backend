@@ -18,8 +18,8 @@ class FractalExplorer(
         x: Int,
         y: Int,
         operation: String,
-        direction: String? = null,
-        onPixelRendered: suspend (Int, Int, Int) -> Unit
+        direction: Double? = null,
+        onPixelRendered: suspend (Int, Int, String) -> Unit
     ) {
         val xCoordinate = getCoord(range.x, range.x + range.width, width, x)
         val yCoordinate = getCoord(range.y, range.y + range.height, height, y)
@@ -28,8 +28,7 @@ class FractalExplorer(
             "init" -> fractal.recenter(range, xCoordinate, yCoordinate)
             "move" -> fractal.recenter(range, xCoordinate, yCoordinate)
             "zoom" -> {
-                val zoomFactor = if (direction == "UP") 1.5 else 0.5
-                fractal.zoom(range, xCoordinate, yCoordinate, zoomFactor)
+                fractal.zoom(range, xCoordinate, yCoordinate, direction!!)
             }
             else -> throw IllegalArgumentException("Invalid operation: $operation")
         }
@@ -37,30 +36,33 @@ class FractalExplorer(
         computeFractal(onPixelRendered)
     }
 
-    private suspend fun computeFractal(onPixelRendered: suspend (Int, Int, Int) -> Unit) = withContext(Dispatchers.Default) {
+    private suspend fun computeFractal(onPixelRendered: suspend (Int, Int, String) -> Unit) = withContext(Dispatchers.Default) {
         (0 until width).map { x ->
             async {
                 for (y in 0 until height) {
                     val color = computePixel(x, y)
-                    onPixelRendered(x, y, color) // Stream pixel data
+                    onPixelRendered(x, y, color)
                 }
             }
         }.awaitAll()
     }
 
-    private fun computePixel(x: Int, y: Int): Int {
+    private fun computePixel(x: Int, y: Int): String {
         val xCoordinate = getCoord(range.x, range.x + range.width, width, x)
         val yCoordinate = getCoord(range.y, range.y + range.height, height, y)
         val iterRes = fractal.numIterations(xCoordinate, yCoordinate)
 
-        return if (iterRes.iterations == -1) {
+        return toHexColor(if (iterRes.iterations == -1) {
             java.awt.Color.black.rgb
         } else {
             val smoothIteration = iterRes.iterations + 1 - ln(ln(iterRes.zx2 + iterRes.zy2)) / ln(2.0)
             hsbToRgb(smoothIteration % 1.0, 1.0, 1.0)
-        }
+        })
     }
 
+    fun toHexColor(color: Int): String {
+        return String.format("#%06X", 0xFFFFFF and color)
+    }
 
     private fun getCoord(rangeMin: Double, rangeMax: Double, size: Int, coord: Int): Double {
         return rangeMin + (rangeMax - rangeMin) * coord.toDouble() / size
@@ -82,9 +84,9 @@ class FractalExplorer(
         }
 
         return java.awt.Color(
-            ((r + m) * 255).toInt(),
-            ((g + m) * 255).toInt(),
-            ((b + m) * 255).toInt()
+            ((r + m) * 255).toInt().coerceIn(0, 255),
+            ((g + m) * 255).toInt().coerceIn(0, 255),
+            ((b + m) * 255).toInt().coerceIn(0, 255)
         ).rgb
     }
 }

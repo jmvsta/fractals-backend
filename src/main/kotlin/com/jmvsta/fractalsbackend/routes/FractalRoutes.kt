@@ -19,31 +19,31 @@ object FractalRouter {
     private var fractalExplorer: FractalExplorer? = null
 
     fun register(routing: Routing) {
-        routing.webSocket("/init") {
-            for (frame in incoming) {
-                if (frame is Frame.Text) {
-                    val params = Json.decodeFromString<FractalParams>(frame.readText())
+        routing.webSocket("/fractal") {
+            val width = call.request.queryParameters["width"]?.toIntOrNull() ?: 600
+            val height = call.request.queryParameters["height"]?.toIntOrNull() ?: 600
+            val iterations = call.request.queryParameters["iterations"]?.toIntOrNull() ?: 1000
+            val fractalType = call.request.queryParameters["type"] ?: "Mandelbrot"
 
-                    fractalExplorer = FractalExplorer(
-                        params.width,
-                        params.height,
-                        when (params.type) {
-                            "Mandelbrot" -> Mandelbrot(params.iterations)
-                            "Julia" -> Julia(params.iterations)
-                            "BurningShip" -> BurningShip(params.iterations)
-                            else -> Mandelbrot(params.iterations)
-                        }
-                    )
 
-                    launch {
-                        fractalExplorer?.drawFractal(0, 0, "init") { x, y, color ->
-                            val pixelData = PixelData(x, y, color)
-                            send(Frame.Text(Json.encodeToString(pixelData)))
-                        }
-                    }
+            fractalExplorer = FractalExplorer(
+                width,
+                height,
+                when (fractalType) {
+                    "Mandelbrot" -> Mandelbrot(iterations)
+                    "Julia" -> Julia(iterations)
+                    "BurningShip" -> BurningShip(iterations)
+                    else -> Mandelbrot(iterations)
+                }
+            )
+
+            launch {
+                fractalExplorer?.drawFractal(0, 0, "init") { x, y, color ->
+                    val pixelData = PixelData(x, y, color)
+                    send(Frame.Text(Json.encodeToString(pixelData)))
                 }
             }
-            routing.webSocket("/fractal") {
+            try {
                 for (frame in incoming) {
                     if (frame is Frame.Text) {
                         val params = Json.decodeFromString<FractalParams>(frame.readText())
@@ -65,6 +65,8 @@ object FractalRouter {
                         }
                     }
                 }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }

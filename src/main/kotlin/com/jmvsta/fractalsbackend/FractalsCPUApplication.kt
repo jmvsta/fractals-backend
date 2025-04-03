@@ -11,6 +11,33 @@ import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.routing.routing
 import io.ktor.server.websocket.WebSockets
 import org.slf4j.event.Level
+import io.ktor.server.application.Application
+import io.ktor.server.metrics.micrometer.MicrometerMetrics
+import io.ktor.server.routing.get
+import io.micrometer.prometheusmetrics.*
+
+fun Application.module() {
+    val prometheusRegistry = PrometheusMeterRegistry(PrometheusConfig.DEFAULT)
+
+    install(MicrometerMetrics) {
+        registry = prometheusRegistry
+    }
+    install(CallLogging) {
+        level = Level.DEBUG
+    }
+
+    install(WebSockets)
+
+    routing {
+        register(this)
+    }
+
+    routing {
+        get("/metrics") {
+            call.respond(prometheusRegistry.scrape(), null)
+        }
+    }
+}
 
 fun main() {
 
@@ -19,14 +46,6 @@ fun main() {
     val port = config.property("ktor.deployment.port").getString().toInt()
     val host = config.property("ktor.deployment.host").getString()
 
-    embeddedServer(Netty, port = port, host = host) {
-        install(CallLogging) {
-            level = Level.DEBUG
-        }
-        install(WebSockets)
-        routing {
-            register(this)
-        }
-    }.start(wait = true)
+    embeddedServer(Netty, port = port, module = Application::module, host = host).start(wait = true)
 }
 

@@ -1,7 +1,14 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    kotlin("jvm") version "1.9.0"
+    kotlin("jvm") version "2.1.20"
+    kotlin("plugin.serialization") version "2.1.20"
+    application
+    id("com.github.johnrengelman.shadow") version "8.1.1"
+}
+
+application {
+    mainClass.set("com.jmvsta.fractalsbackend.FractalsCPUApplicationKt")
 }
 
 group = "com.jmvsta.fractalsbackend"
@@ -13,6 +20,7 @@ repositories {
 }
 
 val ktorVersion: String by extra("3.0.2")
+val prometheusVersion: String by extra("1.15.0-M3")
 
 dependencies {
     implementation("io.ktor:ktor-server-netty:$ktorVersion")
@@ -26,7 +34,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
     implementation("commons-io:commons-io:2.17.0")
     implementation("org.apfloat:apfloat:1.14.0")
-
+    implementation("io.micrometer:micrometer-registry-prometheus:$prometheusVersion")
+    implementation("io.ktor:ktor-server-metrics-micrometer:$ktorVersion")
 }
 
 tasks.withType<KotlinCompile> {
@@ -50,8 +59,8 @@ tasks.withType<Jar> {
     }
 }
 
-tasks.register("runApp", JavaExec::class) {
-    main = "com.jmvsta.fractalsbackend.FractalsCPUApplicationKt"
-    classpath = sourceSets["main"].runtimeClasspath
-    jvmArgs = listOf("-Xmx1G") // Example JVM args if needed
+tasks.shadowJar {
+
+    archiveBaseName.set("ktor-app")
+    archiveClassifier.set("")
 }

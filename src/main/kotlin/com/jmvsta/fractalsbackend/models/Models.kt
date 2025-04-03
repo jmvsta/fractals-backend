@@ -3,16 +3,16 @@ package com.jmvsta.fractalsbackend.models
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class PixelData(val x: Int, val y: Int, val color: Int)
+data class PixelData(val x: Int, val y: Int, val color: String)
 
 @Serializable
 data class FractalParams(
-    val width: Int,
-    val height: Int,
-    val iterations: Int,
-    val type: String,
+    val width: Int? = null,
+    val height: Int? = null,
+    val iterations: Int? = null,
+    val type: String? = null,
     val operation: String,
-    val direction: String? = null,
+    val direction: Double? = null,
     val x: Int? = null,
     val y: Int? = null
 )
