@@ -2,7 +2,7 @@ package com.jmvsta.fractalsbackend.fractals
 
 class Mandelbrot(maxIterations: Int) : IFractal(maxIterations) {
 
-    override fun numIterations(x: Double, y: Double, bailout: Double): CalcResult {
+    override fun calculate(x: Double, y: Double, bailout: Double): CalculationResult {
         var zx = 0.0
         var zy = 0.0
         var iteration = 0
@@ -17,7 +17,7 @@ class Mandelbrot(maxIterations: Int) : IFractal(maxIterations) {
             zx = zx2 - zy2 + x
             iteration++
         }
-        return CalcResult(zx, zy, zx2, zy2, (if (iteration == maxIterations) -1 else iteration))
+        return CalculationResult(zx, zy, zx2, zy2, (if (iteration == maxIterations) -1 else iteration))
     }
 
     override fun toString(): String {

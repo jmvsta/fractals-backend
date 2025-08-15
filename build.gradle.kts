@@ -8,7 +8,7 @@ plugins {
 }
 
 application {
-    mainClass.set("com.jmvsta.fractalsbackend.FractalsCPUApplicationKt")
+    mainClass.set("com.jmvsta.fractalsbackend.FractalsApplicationKt")
 }
 
 group = "com.jmvsta.fractalsbackend"
@@ -36,6 +36,7 @@ dependencies {
     implementation("org.apfloat:apfloat:1.14.0")
     implementation("io.micrometer:micrometer-registry-prometheus:$prometheusVersion")
     implementation("io.ktor:ktor-server-metrics-micrometer:$ktorVersion")
+    implementation("org.jcuda:jcuda:12.6.0")
 }
 
 tasks.withType<KotlinCompile> {
@@ -51,7 +52,7 @@ tasks.withType<Test> {
 
 tasks.withType<Jar> {
     manifest {
-        attributes["Main-Class"] = "com.jmvsta.fractalsbackend.FractalsCPUApplicationKt"
+        attributes["Main-Class"] = "com.jmvsta.fractalsbackend.FractalsApplicationKt"
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     configurations["compileClasspath"].forEach { file: File ->
@@ -60,7 +61,6 @@ tasks.withType<Jar> {
 }
 
 tasks.shadowJar {
-
     archiveBaseName.set("ktor-app")
     archiveClassifier.set("")
 }

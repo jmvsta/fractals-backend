@@ -17,11 +17,13 @@ import io.ktor.server.routing.get
 import io.micrometer.prometheusmetrics.*
 
 fun Application.module() {
+
     val prometheusRegistry = PrometheusMeterRegistry(PrometheusConfig.DEFAULT)
 
     install(MicrometerMetrics) {
         registry = prometheusRegistry
     }
+
     install(CallLogging) {
         level = Level.DEBUG
     }

@@ -19,8 +19,8 @@ abstract class IFractal(val maxIterations: Int) {
     }
 
 
-    abstract fun numIterations(x: Double, y: Double, bailout: Double = 2.0): CalcResult
+    abstract fun calculate(x: Double, y: Double, bailout: Double = 2.0): CalculationResult
 
-    data class CalcResult(val zx: Double, val zy: Double, val zx2: Double, val zy2: Double, val iterations: Int)
+    data class CalculationResult(val zx: Double, val zy: Double, val zx2: Double, val zy2: Double, val iterations: Int)
 
 }
